@@ -271,26 +271,162 @@ https://www.youtube.com/watch?v=YrfDLrSVxQ8
 
 
 
+S3 bucket policy : 
 
 
+Service: s3
+Effect: Allow / Deny 		: Deny
+Principal : *				: IAM User ARN
+Actions : DeleteObject, DeleteObjectVersion
+resource : Bucket-ARN
+
+arn:aws:s3:::avinash-aviz-17122026				--> Bucket ARN
+arn:aws:s3:::avinash-aviz-17122026/*			--> Buckets plus inside bucket objects
+arn:aws:s3:::avinash-aviz-17122026/folder/*		--> Buckets plus inside One folder objects
+arn:aws:s3:::avinash-aviz-17122026/folder/file1	--> Buckets plus inside One folder objects one object
+
+arn:aws:s3:::avinash-aviz-17122026,arn:aws:s3:::avinash-aviz-17122026/*
 
 
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "Statement1",
+            "Effect": "Deny",
+            "Principal": {
+                "AWS": "arn:aws:iam::992189742322:user/testuser"
+            },
+            "Action": [
+                "s3:DeleteObjectVersion",
+                "s3:DeleteObject",
+                "s3:DeleteBucketPolicy",
+                "s3:GetBucketPolicy",
+                "s3:GetBucketPolicyStatus",
+                "s3:PutBucketPolicy"
+            ],
+            "Resource": [
+                "arn:aws:s3:::avinash-aviz-17122026",
+                "arn:aws:s3:::avinash-aviz-17122026/*"
+            ]
+        }
+    ]
+}
+
+-----
+
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "Statement1",
+            "Effect": "Deny",
+            "Principal": "*",
+            "Action": [
+                "s3:DeleteObject",
+                "s3:DeleteObjectVersion"
+            ],
+            "Resource": [
+                "arn:aws:s3:::avinash-aviz-17122026",
+                "arn:aws:s3:::avinash-aviz-17122026/*"
+            ]
+        }
+    ]
+}
+
+-----
+
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "Statement1",
+      "Effect": "Allow",
+      "Principal": "*",
+      "Action": [
+        "s3:GetObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::avinash-aviz-17122026",
+        "arn:aws:s3:::avinash-aviz-17122026/*"
+      ]
+    }
+  ]
+}
+
+==========================================================================================
 
 
+Encryption is a process of converting human-readable data into unreadable cipher or scrambled text to protect its privacy and security. 
+
+Plain text : the original readable information 
+Cipher text: this scrambled or unreadable data 
+Cryptographic keys : it's a digital code used to lock and unlock the information. 
+
+Symmetric encryption: Symmetric encryption uses the exact same key for encryption and decryption. 
+
+asymmetric encryption : Asymmetric encryption uses a pair of keys: a public key to lock or encrypt the message and a private key to unlock or decrypt it. 
 
 
+encode =/ encrypt
 
+encode : scrambled text is fixed always. 
+encrypt : scrambled text will be or can be changed. 
 
+========
 
+In-transit encryption or at-flight encryption : when data is in travel state to the S3 platform or data is coming from the S3 platform, it will be encrypted, (HTTPS protocol uses an SSL or TLS certificate).
 
+Client Side Encryption / CSE : before sending data to the S3 platform, a customer can encrypt his data with his own encryption method. The customer is responsible for this encryption and decryption. 
 
+Server-side encryption / SSE : when data is in the S3 platform, we can apply our required encryption method. 
 
+---
 
+SSE- S3 / server-side encryption with S3-managed keys : default encryption method..
+- S3 generates and manages the key material.
+- Whoever has access to the S3 platform, they can decrypt the data. No additional permissions required. 
+- We can make data public using only this particular key. 
+- We don't have an option to view key material. We cannot view, alter, or rotate the keys. 
 
+---
 
+SSE-KMS (key management service) - DMK (default master key) : 
+- KMS generates and manages the key material.
+- Whoever has access to the S3 platform, they can decrypt the data. No additional permissions required. 
+- We cannot make an object public. 
+- We don't have an option to view key material. We cannot view, alter, or rotate the keys. 
+- This key is generated automatically whenever we start using the AWS services. 
 
+---
 
+SSE-KMS (key management service) - CMK (Customer Master key) : 
+- Customer has to generate his own key.. KMS Service Manages the key material..
+- User should have access to the S3 platform first. 
+- On top of the S3 platform, user should have key usage permissions. 
+- We cannot make an object public. 
+- We can rotate the key. We can configure automatic key rotation. Minimum days is 90 days. Maximum days is 7 years. 
+- We don't have an option to supply or provide our own key material. 
 
+---
+
+SSE-KMS (key management service) - C (Customer provided key) : 
+- Customer has to generate his own key.. Customer Manages the key material..
+- User should have access to the S3 platform first. 
+- On top of the S3 platform, user should have key usage permissions. 
+- We cannot make an object public. 
+- We can rotate the key whenever we want to.  
+- As an end customer we are supplying or providing the key material to the AWS KMS service. 
+https://www.youtube.com/watch?v=r17Z75TqjU0
+
+===========================
+
+Key creation steps : 
+1. configure key: choose type as "symmetric"
+2. add metadata i.e; alias and tags
+3. Define Key Administrator
+4. Define Key users
+5. Review and create
 
 
 
